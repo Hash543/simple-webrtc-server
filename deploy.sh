@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # WebRTC Server Deployment Script
-# SSL handled by Cloudflare Flexible SSL
-# Usage: ./deploy.sh [build|deploy|logs|stop]
+# Reverse proxy handled by Apache2
+# Usage: ./deploy.sh [deploy|logs|stop|restart|status]
 
 set -e
 
@@ -10,28 +10,20 @@ FRONTEND_DOMAIN="webrtc.megabit.tw"
 BACKEND_DOMAIN="webrtc-server.megabit.tw"
 
 case "$1" in
-  build)
-    echo "=== Building frontend ==="
-    cd client
-    npm ci
-    npm run build
-    cd ..
-    echo "Frontend build complete!"
-    ;;
-
   deploy)
     echo "=== Deploying with Docker Compose ==="
-
-    # Build frontend first
-    $0 build
-
-    # Start containers
     docker-compose -f docker-compose.prod.yml up -d --build
 
     echo ""
     echo "Deployment complete!"
-    echo "Frontend: https://$FRONTEND_DOMAIN"
-    echo "Backend:  https://$BACKEND_DOMAIN"
+    echo ""
+    echo "Container ports:"
+    echo "  - Frontend: localhost:5173"
+    echo "  - Backend:  localhost:3000"
+    echo ""
+    echo "Configure Apache2 reverse proxy:"
+    echo "  - $FRONTEND_DOMAIN -> localhost:5173"
+    echo "  - $BACKEND_DOMAIN  -> localhost:3000"
     ;;
 
   logs)
@@ -56,12 +48,11 @@ case "$1" in
 
   *)
     echo "WebRTC Server Deployment Script"
-    echo "SSL: Cloudflare Flexible SSL"
+    echo "Reverse proxy: Apache2 (external)"
     echo ""
-    echo "Usage: $0 {build|deploy|logs|stop|restart|status}"
+    echo "Usage: $0 {deploy|logs|stop|restart|status}"
     echo ""
     echo "Commands:"
-    echo "  build    - Build frontend application"
     echo "  deploy   - Build and deploy all services"
     echo "  logs     - Show container logs"
     echo "  stop     - Stop all services"

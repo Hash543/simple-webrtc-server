@@ -164,25 +164,56 @@ docker-compose down
 
 ### 生產環境部署
 
-> **SSL 說明**: 使用 Cloudflare Flexible SSL，伺服器端只需要 HTTP，Cloudflare 負責 HTTPS 終端。
+> **SSL**: Cloudflare Flexible SSL
+> **Reverse Proxy**: Apache2 (外部管理)
 
-#### 1. 建置並部署
+#### 1. 部署 Docker 容器
 
 ```bash
-# 使用部署腳本
 ./deploy.sh deploy
+```
 
-# 或手動執行
-cd client && npm ci && npm run build && cd ..
-docker-compose -f docker-compose.prod.yml up -d --build
+容器 Port：
+- 前端：`localhost:5173`
+- 後端：`localhost:3000`
+
+#### 2. Apache2 Reverse Proxy 設定
+
+```apache
+# /etc/apache2/sites-available/webrtc.megabit.tw.conf
+<VirtualHost *:80>
+    ServerName webrtc.megabit.tw
+    ProxyPreserveHost On
+    ProxyPass / http://localhost:5173/
+    ProxyPassReverse / http://localhost:5173/
+</VirtualHost>
+
+# /etc/apache2/sites-available/webrtc-server.megabit.tw.conf
+<VirtualHost *:80>
+    ServerName webrtc-server.megabit.tw
+    ProxyPreserveHost On
+    ProxyPass / http://localhost:3000/
+    ProxyPassReverse / http://localhost:3000/
+
+    # WebSocket support
+    RewriteEngine On
+    RewriteCond %{HTTP:Upgrade} websocket [NC]
+    RewriteCond %{HTTP:Connection} upgrade [NC]
+    RewriteRule ^/?(.*) ws://localhost:3000/$1 [P,L]
+</VirtualHost>
+```
+
+啟用設定：
+```bash
+a2enmod proxy proxy_http proxy_wstunnel rewrite
+a2ensite webrtc.megabit.tw webrtc-server.megabit.tw
+systemctl reload apache2
 ```
 
 #### 3. 查看日誌
 
 ```bash
 ./deploy.sh logs
-# 或
-docker-compose -f docker-compose.prod.yml logs -f
 ```
 
 ### CI/CD 整合
@@ -222,18 +253,16 @@ jobs:
 ```
 simple-webrtc-server/
 ├── docker-compose.yml          # 開發環境
-├── docker-compose.prod.yml     # 生產環境 (Cloudflare SSL)
+├── docker-compose.prod.yml     # 生產環境
 ├── deploy.sh                   # 部署腳本
 ├── server/
 │   ├── Dockerfile
 │   └── .dockerignore
-├── client/
-│   ├── Dockerfile
-│   ├── .env.production         # 生產環境變數
-│   ├── nginx.conf
-│   └── .dockerignore
-└── nginx/
-    └── nginx.conf              # 生產環境 Nginx (雙域名)
+└── client/
+    ├── Dockerfile
+    ├── .env.production         # 生產環境變數
+    ├── nginx.conf              # 容器內 Nginx
+    └── .dockerignore
 ```
 
 ### 環境變數
