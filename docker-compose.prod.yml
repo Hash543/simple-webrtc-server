@@ -7,7 +7,7 @@ services:
     container_name: webrtc-client
     restart: unless-stopped
     ports:
-      - "5173:80"
+      - "19080:80"
     networks:
       - webrtc-network
 
@@ -19,7 +19,7 @@ services:
     container_name: webrtc-server
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "19081:3000"
     environment:
       - NODE_ENV=production
       - PORT=3000

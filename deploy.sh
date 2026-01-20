@@ -18,12 +18,12 @@ case "$1" in
     echo "Deployment complete!"
     echo ""
     echo "Container ports:"
-    echo "  - Frontend: localhost:5173"
-    echo "  - Backend:  localhost:3000"
+    echo "  - Frontend: localhost:19080"
+    echo "  - Backend:  localhost:19081"
     echo ""
     echo "Configure Apache2 reverse proxy:"
-    echo "  - $FRONTEND_DOMAIN -> localhost:5173"
-    echo "  - $BACKEND_DOMAIN  -> localhost:3000"
+    echo "  - $FRONTEND_DOMAIN -> localhost:19080"
+    echo "  - $BACKEND_DOMAIN  -> localhost:19081"
     ;;
 
   logs)

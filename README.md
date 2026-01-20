@@ -75,18 +75,18 @@ npm install
 cd server
 npm start
 ```
-後端運行於 `http://localhost:3000`
+後端運行於 `http://localhost:19081`
 
 **終端機 2 - 啟動前端**
 ```bash
 cd client
 npm run dev
 ```
-前端運行於 `http://localhost:5173`
+前端運行於 `http://localhost:19080`
 
 ### 3. 測試視訊通話
 
-1. 在瀏覽器開啟 `http://localhost:5173`
+1. 在瀏覽器開啟 `http://localhost:19080`
 2. 輸入使用者名稱和房間 ID
 3. 允許攝影機和麥克風權限
 4. 開啟另一個瀏覽器分頁，使用不同名稱加入相同房間
@@ -160,7 +160,7 @@ docker-compose up -d --build
 docker-compose down
 ```
 
-存取 `http://localhost` (前端) 和 `http://localhost:3000` (信令伺服器)
+存取 `http://localhost` (前端) 和 `http://localhost:19081` (信令伺服器)
 
 ### 生產環境部署
 
@@ -174,8 +174,8 @@ docker-compose down
 ```
 
 容器 Port：
-- 前端：`localhost:5173`
-- 後端：`localhost:3000`
+- 前端：`localhost:19080`
+- 後端：`localhost:19081`
 
 #### 2. Apache2 Reverse Proxy 設定
 
@@ -184,22 +184,22 @@ docker-compose down
 <VirtualHost *:80>
     ServerName webrtc.megabit.tw
     ProxyPreserveHost On
-    ProxyPass / http://localhost:5173/
-    ProxyPassReverse / http://localhost:5173/
+    ProxyPass / http://localhost:19080/
+    ProxyPassReverse / http://localhost:19080/
 </VirtualHost>
 
 # /etc/apache2/sites-available/webrtc-server.megabit.tw.conf
 <VirtualHost *:80>
     ServerName webrtc-server.megabit.tw
     ProxyPreserveHost On
-    ProxyPass / http://localhost:3000/
-    ProxyPassReverse / http://localhost:3000/
+    ProxyPass / http://localhost:19081/
+    ProxyPassReverse / http://localhost:19081/
 
     # WebSocket support
     RewriteEngine On
     RewriteCond %{HTTP:Upgrade} websocket [NC]
     RewriteCond %{HTTP:Connection} upgrade [NC]
-    RewriteRule ^/?(.*) ws://localhost:3000/$1 [P,L]
+    RewriteRule ^/?(.*) ws://localhost:19081/$1 [P,L]
 </VirtualHost>
 ```
 
