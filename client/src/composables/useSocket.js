@@ -6,7 +6,15 @@ export function useSocket() {
   const connected = ref(false)
 
   const connect = () => {
-    socket.value = io('http://localhost:3000')
+    // Production: use VITE_SERVER_URL env variable
+    // Development: separate server on port 3000
+    const isDev = window.location.port === '5173'
+    const serverUrl = isDev
+      ? `https://${window.location.hostname}:3000`
+      : (import.meta.env.VITE_SERVER_URL || 'https://webrtc-server.megabit.tw')
+
+    console.log('Connecting to signaling server:', serverUrl)
+    socket.value = io(serverUrl)
 
     socket.value.on('connect', () => {
       connected.value = true
