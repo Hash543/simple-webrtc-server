@@ -12,7 +12,7 @@ BACKEND_DOMAIN="webrtc-server.megabit.tw"
 case "$1" in
   deploy)
     echo "=== Deploying with Docker Compose ==="
-    docker-compose -f docker-compose.prod.yml up -d --build
+    docker compose -f docker-compose.prod.yml up -d --build
 
     echo ""
     echo "Deployment complete!"
@@ -28,22 +28,22 @@ case "$1" in
 
   logs)
     echo "=== Showing logs ==="
-    docker-compose -f docker-compose.prod.yml logs -f
+    docker compose -f docker-compose.prod.yml logs -f
     ;;
 
   stop)
     echo "=== Stopping services ==="
-    docker-compose -f docker-compose.prod.yml down
+    docker compose -f docker-compose.prod.yml down
     ;;
 
   restart)
     echo "=== Restarting services ==="
-    docker-compose -f docker-compose.prod.yml restart
+    docker compose -f docker-compose.prod.yml restart
     ;;
 
   status)
     echo "=== Service status ==="
-    docker-compose -f docker-compose.prod.yml ps
+    docker compose -f docker-compose.prod.yml ps
     ;;
 
   *)
