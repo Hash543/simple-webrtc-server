@@ -1,0 +1,15 @@
+{
+  "appId": "tw.megabit.webrtc",
+  "appName": "WebRTC Chat",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "body",
+      "resizeOnFullScreen": true
+    }
+  }
+}
